@@ -1,2 +1,62 @@
-<h1>Game#index</h1>
-<p>Find me in app/views/game/index.html.erb</p>
+<% content_for :title, "#{number_with_delimiter(@player.points)} 枚 | クッキークリッカー" %>
+
+<main class="game"
+      data-controller="game"
+      data-game-state-value="<%= @player.as_game_json.to_json %>"
+      data-game-state-url-value="<%= root_path(format: :json) %>"
+      data-game-click-url-value="<%= click_game_path %>"
+      data-game-buy-url-value="<%= buy_item_path(id: ":id") %>">
+
+  <section class="bakery">
+    <h1 class="title">🍪 クッキークリッカー</h1>
+
+    <div class="score">
+      <div class="score__points"><span data-game-target="points"><%= number_with_delimiter(@player.points) %></span> 枚</div>
+      <div class="score__rate">毎秒 <span data-game-target="perSecond"><%= number_with_delimiter(@player.points_per_second) %></span> 枚</div>
+    </div>
+
+    <%= form_with url: click_game_path, class: "cookie-form" do %>
+      <button type="submit" class="cookie" aria-label="クッキーを焼く"
+              data-game-target="cookie" data-action="game#click">🍪</button>
+    <% end %>
+
+    <dl class="stats">
+      <div><dt>1クリック</dt><dd><span data-game-target="perClick"><%= number_with_delimiter(@player.points_per_click) %></span> 枚</dd></div>
+      <div><dt>クリック回数</dt><dd><span data-game-target="clicks"><%= number_with_delimiter(@player.total_clicks) %></span> 回</dd></div>
+    </dl>
+
+    <p class="message" data-game-target="message" role="status" aria-live="polite"></p>
+    <% flash.each do |type, text| %>
+      <p class="flash flash--<%= type %>"><%= text %></p>
+    <% end %>
+  </section>
+
+  <section class="shop">
+    <h2>ショップ</h2>
+    <% if @items.empty? %>
+      <p class="shop__empty">アイテムがありません。<code>bin/rails db:seed</code> を実行してください。</p>
+    <% end %>
+    <ul class="shop__list">
+      <% @items.each do |item| %>
+        <li>
+          <%= form_with url: buy_item_path(item) do %>
+            <button type="submit" class="item <%= "item--locked" unless @player.can_afford?(item) %>"
+                    <%= "disabled" unless @player.can_afford?(item) %>
+                    data-game-target="item" data-item-id="<%= item.id %>" data-action="game#buy">
+              <span class="item__icon"><%= item.icon %></span>
+              <span class="item__body">
+                <span class="item__name"><%= item.name %></span>
+                <span class="item__desc"><%= item.description %></span>
+                <span class="item__price">🍪 <span data-role="price"><%= number_with_delimiter(@player.price_of(item)) %></span></span>
+              </span>
+              <span class="item__quantity" data-role="quantity"><%= @player.quantity_of(item) %></span>
+            </button>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= button_to "最初からやり直す", reset_game_path, class: "reset",
+          form: { data: { turbo_confirm: "本当にリセットしますか？" } } %>
+  </section>
+</main>

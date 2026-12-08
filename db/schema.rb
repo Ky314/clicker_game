@@ -10,21 +10,39 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_28_151701) do
+ActiveRecord::Schema[8.0].define(version: 2025_12_08_000003) do
   create_table "items", force: :cascade do |t|
     t.string "name"
-    t.integer "points_per_click"
-    t.integer "points_per_second"
+    t.integer "points_per_click", default: 0
+    t.integer "points_per_second", default: 0
     t.integer "cost"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "icon"
+    t.string "description"
+  end
+
+  create_table "player_items", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.integer "item_id", null: false
+    t.integer "quantity", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_player_items_on_item_id"
+    t.index ["player_id", "item_id"], name: "index_player_items_on_player_id_and_item_id", unique: true
+    t.index ["player_id"], name: "index_player_items_on_player_id"
   end
 
   create_table "players", force: :cascade do |t|
-    t.integer "points"
-    t.integer "points_per_click"
-    t.integer "points_per_second"
+    t.integer "points", default: 0
+    t.integer "points_per_click", default: 1
+    t.integer "points_per_second", default: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "total_clicks", default: 0, null: false
+    t.datetime "last_collected_at"
   end
+
+  add_foreign_key "player_items", "items"
+  add_foreign_key "player_items", "players"
 end

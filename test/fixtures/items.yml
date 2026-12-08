@@ -1,13 +1,17 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  name: MyString
+rolling_pin:
+  name: 強化めん棒
+  icon: 🥢
+  description: クリック1回あたりのクッキー +1
   points_per_click: 1
-  points_per_second: 1
-  cost: 1
+  points_per_second: 0
+  cost: 15
 
-two:
-  name: MyString
-  points_per_click: 1
+oven:
+  name: オーブン
+  icon: 🔥
+  description: 毎秒 1 枚のクッキーを焼く
+  points_per_click: 0
   points_per_second: 1
-  cost: 1
+  cost: 50
